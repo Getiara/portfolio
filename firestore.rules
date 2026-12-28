@@ -1,0 +1,274 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'shariqanispk@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidPhone(phone) {
+      return phone is string
+        && phone.size() >= 7
+        && phone.size() <= 24
+        && phone.matches('^[0-9+\\-\\s()]{7,24}$');
+    }
+
+    function isValidHttpsUrl(url, maxLen) {
+      return url is string
+        && url.size() >= 12
+        && url.size() <= maxLen
+        && url.matches('^https://[^\\s]+$');
+    }
+
+    function isOptionalHttpsUrl(url, maxLen) {
+      return url is string
+        && url.size() <= maxLen
+        && (url == '' || url.matches('^https://[^\\s]+$'));
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['role', 'email', 'createdAt'])
+        && data.keys().hasOnly(['role', 'email', 'createdAt'])
+        && data.role == 'admin'
+        && isValidEmail(data.email)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'fullName', 'businessName', 'email', 'whatsappNumber',
+          'requestedService', 'budget', 'details', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'fullName', 'businessName', 'email', 'whatsappNumber',
+          'requestedService', 'budget', 'details', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.businessName is string && data.businessName.size() <= 120
+        && isValidEmail(data.email)
+        && isValidPhone(data.whatsappNumber)
+        && data.requestedService in [
+          'WordPress Web Design',
+          'E-Commerce Websites',
+          'Graphic Design',
+          'Business Cards',
+          'Hotel & Restaurant Menus',
+          'SEO & Website Audit'
+        ]
+        && data.budget in [
+          'Starter Plan (Rs. 30,000)',
+          'Business Plan (Rs. 55,000)',
+          'Premium Plan (Rs. 99,000)',
+          'Custom Quote'
+        ]
+        && data.details is string && data.details.size() >= 10 && data.details.size() <= 2000
+        && data.status in ['new', 'contacted', 'quoted', 'closed']
+        && data.adminNote is string && data.adminNote.size() <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'description', 'liveUrl', 'previewImageUrl',
+          'theme', 'sortOrder', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'description', 'liveUrl', 'previewImageUrl',
+          'theme', 'sortOrder', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 90
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 300
+        && isValidHttpsUrl(data.liveUrl, 300)
+        && isOptionalHttpsUrl(data.previewImageUrl, 400)
+        && data.theme in ['rose', 'amber', 'emerald', 'slate']
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'quote', 'clientName', 'clientRole', 'isSample', 'isPublished',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'quote', 'clientName', 'clientRole', 'isSample', 'isPublished',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 400
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 80
+        && data.clientRole is string && data.clientRole.size() >= 2 && data.clientRole.size() <= 100
+        && data.isSample is bool
+        && data.isPublished is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudioProfile(data) {
+      return data.keys().hasAll([
+          'portraitUrl', 'facebookUrl', 'instagramUrl', 'linkedinUrl', 'youtubeUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'portraitUrl', 'facebookUrl', 'instagramUrl', 'linkedinUrl', 'youtubeUrl', 'updatedAt'
+        ])
+        && isOptionalHttpsUrl(data.portraitUrl, 400)
+        && isOptionalHttpsUrl(data.facebookUrl, 300)
+        && isOptionalHttpsUrl(data.instagramUrl, 300)
+        && isOptionalHttpsUrl(data.linkedinUrl, 300)
+        && isOptionalHttpsUrl(data.youtubeUrl, 300)
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Admins Allowlist ----
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && (userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // ---- Enquiries (PII isolated to owner & admin) ----
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId)
+        && isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(enquiryId)
+        && isVerifiedUser()
+        && isValidEnquiry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'new'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(enquiryId)
+        && isVerifiedUser()
+        && isValidEnquiry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Admin action: update workflow status and/or follow-up note
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt'])) ||
+          // Owner action: refine own enquiry details before it is closed
+          (existing().ownerId == request.auth.uid
+            && existing().status != 'closed'
+            && incoming().status == existing().status
+            && incoming().adminNote == existing().adminNote
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'businessName', 'email', 'whatsappNumber', 'requestedService', 'budget', 'details', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isValidId(enquiryId)
+        && isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ---- Portfolio Projects (publicly readable when published) ----
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isValidId(projectId)
+        && isAdmin()
+        && isValidPortfolioProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(projectId)
+        && isAdmin()
+        && isValidPortfolioProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'description', 'liveUrl', 'previewImageUrl',
+          'theme', 'sortOrder', 'isPublished', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // ---- Testimonials (publicly readable when published) ----
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isValidId(testimonialId)
+        && isAdmin()
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(testimonialId)
+        && isAdmin()
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'quote', 'clientName', 'clientRole', 'isSample', 'isPublished', 'sortOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // ---- Studio Profile Settings (single public doc: profile) ----
+    match /studio_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'profile';
+      allow create, update: if isValidId(settingId)
+        && settingId == 'profile'
+        && isAdmin()
+        && isValidStudioProfile(incoming())
+        && incoming().updatedAt == request.time;
+    }
+  }
+}

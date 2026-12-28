@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized studio administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role for Azher Ali Studio."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Verified administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["role", "email", "createdAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Website or branding project enquiry submitted by a verified signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who submitted this enquiry."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the enquirer."
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional business or brand name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Contact email address."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s()]{7,24}$",
+          "description": "WhatsApp phone number for follow-up."
+        },
+        "requestedService": {
+          "type": "string",
+          "enum": [
+            "WordPress Web Design",
+            "E-Commerce Websites",
+            "Graphic Design",
+            "Business Cards",
+            "Hotel & Restaurant Menus",
+            "SEO & Website Audit"
+          ],
+          "description": "Requested studio service."
+        },
+        "budget": {
+          "type": "string",
+          "enum": [
+            "Starter Plan (Rs. 30,000)",
+            "Business Plan (Rs. 55,000)",
+            "Premium Plan (Rs. 99,000)",
+            "Custom Quote"
+          ],
+          "description": "Selected package or budget range."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Project goals, pages needed, and timeline details."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "quoted", "closed"],
+          "description": "Enquiry workflow status."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional studio follow-up note visible to the enquiry owner and admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when enquiry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when enquiry was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "fullName",
+        "businessName",
+        "email",
+        "whatsappNumber",
+        "requestedService",
+        "budget",
+        "details",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Portfolio showcase entry displayed in the Our Work section.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 90,
+          "description": "Project display title."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Project category label."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "description": "Brief summary of the project."
+        },
+        "liveUrl": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 12,
+          "maxLength": 300,
+          "pattern": "^https://[^\\s]+$",
+          "description": "HTTPS URL to the live project."
+        },
+        "previewImageUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional HTTPS preview image URL; empty string uses built-in mockup."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["rose", "amber", "emerald", "slate"],
+          "description": "Visual accent palette for the built-in browser preview card."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 999)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Controls public visibility on the landing page."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "liveUrl",
+        "previewImageUrl",
+        "theme",
+        "sortOrder",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client testimonial entry (placeholder or verified genuine feedback).",
+      "type": "object",
+      "properties": {
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Client quote text."
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Client name or placeholder label."
+        },
+        "clientRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Business type and city."
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "True when the entry is an editable placeholder awaiting real feedback."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Controls public visibility on the landing page."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "quote",
+        "clientName",
+        "clientRole",
+        "isSample",
+        "isPublished",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioProfile": {
+      "title": "StudioProfile",
+      "description": "Public customizable studio presentation settings such as portrait photo URL and social links.",
+      "type": "object",
+      "properties": {
+        "portraitUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional HTTPS URL for Muhammad Azhar Ali's portrait photograph."
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional HTTPS Facebook page URL."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional HTTPS Instagram profile URL."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional HTTPS LinkedIn profile URL."
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional HTTPS YouTube channel URL."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "portraitUrl",
+        "facebookUrl",
+        "instagramUrl",
+        "linkedinUrl",
+        "youtubeUrl",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin UID allowlist records."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Submitted project enquiries isolated to their owner and studio admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Published and draft portfolio showcase projects."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Published and draft client testimonials."
+    },
+    "/studio_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioProfile" },
+      "description": "Public studio customization settings (document id: profile)."
+    }
+  }
+}
